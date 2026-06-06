@@ -1,28 +1,31 @@
-# -*- coding: utf-8 -*-
-"""
-"""
-import re
-from pydoc import locate
-
+"""Middleware to password protect specific URLs."""
 from django.core.exceptions import ImproperlyConfigured
 from django.http import HttpResponseRedirect
-from django.shortcuts import render_to_response
-from django.template import RequestContext
+from django.shortcuts import render
 
-from urllockdown.models import URL
 from urllockdown import settings
+from urllockdown.models import URL
 
 
-class UrlLockdownMiddleware(object):
-    """Middleware to password protect specific urls"""
+class UrlLockdownMiddleware:
+    """Middleware to password protect specific URLs."""
 
-    def __init__(self):
-        """Initialize the middleware, by setting the configuration values.
+    def __init__(self, get_response):
+        """Initialize the middleware by setting the configuration values.
 
-        :param caching:
+        :param get_response: The next callable in the middleware chain.
         """
+        self.get_response = get_response
         self.enabled = settings.ENABLED
         self.session_key = settings.SESSION_KEY
+        self.logout_key = settings.LOGOUT_KEY
+
+    def __call__(self, request):
+        """New-style middleware entry point."""
+        response = self.process_request(request)
+        if response is not None:
+            return response
+        return self.get_response(request)
 
     def process_request(self, request):
         """Check if each request is allowed to access the current resource.
@@ -30,7 +33,6 @@ class UrlLockdownMiddleware(object):
         :param request:
         :return:
         """
-
         # Allow request if django-url-lockdown is disabled.
         if not self.enabled:
             return None
@@ -49,7 +51,7 @@ class UrlLockdownMiddleware(object):
         if self.logout_key and self.logout_key in request.GET:
             del querystring[self.logout_key]
         if querystring:
-            url = '%s?%s' % (url, querystring.urlencode())
+            url = f'{url}?{querystring.urlencode()}'
         res = HttpResponseRedirect(url)
         res['Cache-Control'] = 'no-cache, no-store, must-revalidate, max-age=0'
         return res
@@ -63,46 +65,23 @@ class UrlLockdownMiddleware(object):
         return False
 
     def authorize(self, request):
-        """Sets the session cookie to authorize this user session.
+        """Renders the lock page when the requested URL is protected.
 
         :param request: The request object
-        :return: Bool
+        :return: An HttpResponse for locked URLs, otherwise None.
         """
-        res = render_to_response('urllockdown/form.html', {},
-                                 context_instance=RequestContext(request))
-        #return HttpResponseRedirect('/cybint')
-
-        urls = URL.objects.all()
-        for url in urls:
-            print url, request.path
+        for url in URL.objects.all():
             if url.pattern == request.path:
-
-                return res
-
-
-
+                return render(request, 'urllockdown/form.html', {})
 
         return None
 
     def get_session(self, request):
         try:
             session = request.session
-        except AttributeError:
-            raise ImproperlyConfigured('django-url-lockdown requires the Django sessions framework')
+        except AttributeError as err:
+            raise ImproperlyConfigured(
+                'django-url-lockdown requires the Django sessions framework'
+            ) from err
 
         return session
-
-    def process_response(self, request, response):
-        """Processes the response object.
-
-        :param request:
-        :param response:
-        :return: response
-        """
-        return response
-
-
-
-
-
-

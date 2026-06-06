@@ -1,13 +1,6 @@
-# -*- coding: utf-8 -*-
-"""
-"""
-import logging
-
+"""Data models for django-url-lockdown."""
 from django.db import models
-from django.utils.translation import ugettext_lazy as _
-from django.template.defaultfilters import slugify
-from django.db.models.signals import pre_save
-from django.dispatch import receiver
+from django.utils.translation import gettext_lazy as _
 
 
 class LockPage(models.Model):
@@ -15,14 +8,14 @@ class LockPage(models.Model):
     text = models.TextField(_('Text'), blank=True, null=True)
     error = models.TextField(_('Error Message'), blank=True, null=True)
 
-    def __unicode__(self):
-        return self.title
+    def __str__(self):
+        return self.title or ''
 
 
 class URL(models.Model):
     pattern = models.CharField(_('URL Pattern'), max_length=512)
     password = models.CharField(_('Password'), max_length=512)
-    lockpage = models.ForeignKey(LockPage)
+    lockpage = models.ForeignKey(LockPage, on_delete=models.CASCADE)
 
-    def __unicode__(self):
+    def __str__(self):
         return self.pattern
