@@ -1,7 +1,7 @@
 # django-url-lockdown
 
-[![PyPI version](https://img.shields.io/pypi/v/django-url-lockdown.svg)](https://pypi.org/project/django-url-lockdown/)
-[![Python versions](https://img.shields.io/pypi/pyversions/django-url-lockdown.svg)](https://pypi.org/project/django-url-lockdown/)
+[![test](https://github.com/rangertaha/django-url-lockdown/actions/workflows/test.yml/badge.svg)](https://github.com/rangertaha/django-url-lockdown/actions/workflows/test.yml)
+[![Python versions](https://img.shields.io/badge/python-3.10%2B-blue.svg)](pyproject.toml)
 [![Django versions](https://img.shields.io/badge/Django-5.2-092E20.svg)](https://www.djangoproject.com/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
@@ -16,8 +16,10 @@ Password protect or lockdown URLs from the Django admin interface.
 
 ## Installation
 
+It's not on PyPI yet, so install it from GitHub:
+
 ```bash
-pip install django-url-lockdown
+pip install git+https://github.com/rangertaha/django-url-lockdown.git
 ```
 
 ## Usage
