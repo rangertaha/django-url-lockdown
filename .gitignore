@@ -65,3 +65,15 @@ target/
 
 # IDEs
 .idea/
+
+# Tool caches
+.mypy_cache/
+.ruff_cache/
+.pytest_cache/
+coverage.json
+coverage-report.json
+
+# Plans
+plans/
+PLAN.md
+*.plan.md
