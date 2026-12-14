@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+
+## [0.1.0] - 2026-12-13
 ### Changed
 
 - **Python:** dropped Python 2; now targets Python 3.10–3.13 (`requires-python >=3.10`).
