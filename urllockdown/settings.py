@@ -8,12 +8,24 @@ Configure in your project's settings::
         'LOGOUT_KEY': 'logout',
     }
 """
+
+from typing import Any
+
 from django.conf import settings
 
-LOCKDOWN = getattr(settings, 'URL_LOCKDOWN', {})
+DEFAULTS: dict[str, Any] = {
+    'ENABLED': False,
+    'SESSION_KEY': 'urllocks-allow',
+    'LOGOUT_KEY': 'logout',
+}
 
-ENABLED = LOCKDOWN.get('ENABLED', False)
 
-SESSION_KEY = LOCKDOWN.get('SESSION_KEY', 'urllocks-allow')
+def get(name: str) -> Any:
+    """Return the ``URL_LOCKDOWN`` value for ``name``, or its default."""
+    return getattr(settings, 'URL_LOCKDOWN', {}).get(name, DEFAULTS[name])
 
-LOGOUT_KEY = LOCKDOWN.get('LOGOUT_KEY', 'logout')
+
+def __getattr__(name: str) -> Any:
+    if name in DEFAULTS:
+        return get(name)
+    raise AttributeError(f'module {__name__!r} has no attribute {name!r}')
