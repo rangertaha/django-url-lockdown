@@ -1,5 +1,5 @@
-"""
-"""
+"""Admin registration for django-url-lockdown."""
+
 from django.contrib import admin
 
 from .models import URL, LockPage
@@ -15,7 +15,7 @@ class LockPageAdmin(admin.ModelAdmin):
 
 @admin.register(URL)
 class URLAdmin(admin.ModelAdmin):
-    list_display = ('pattern', 'password')
-    search_fields = ('id', 'pattern', 'password')
+    list_display = ('pattern', 'lockpage')
+    search_fields = ('id', 'pattern')
     ordering = ['id', 'pattern']
-    list_display_links = ('pattern', 'password')
+    list_display_links = ('pattern',)
