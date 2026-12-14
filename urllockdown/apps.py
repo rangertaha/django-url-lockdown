@@ -1,4 +1,5 @@
 """Application configuration for django-url-lockdown."""
+
 from django.apps import AppConfig
 
 

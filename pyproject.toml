@@ -4,10 +4,10 @@ build-backend = "hatchling.build"
 
 [project]
 name = "django-url-lockdown"
-version = "0.1.0"
+dynamic = ["version"]
 description = "Password protect or lockdown URLs from the Django admin interface."
 readme = "README.md"
-requires-python = ">=3.10"
+requires-python = ">=3.12"
 license = "MIT"
 license-files = ["LICENSE"]
 authors = [
@@ -15,7 +15,7 @@ authors = [
 ]
 keywords = ["django", "url", "lockdown", "password", "middleware"]
 dependencies = [
-    "Django>=5.2,<5.3",
+    "Django>=5.2.20,<6",
 ]
 classifiers = [
     "Development Status :: 3 - Alpha",
@@ -27,18 +27,40 @@ classifiers = [
     "Programming Language :: Python",
     "Programming Language :: Python :: 3",
     "Programming Language :: Python :: 3 :: Only",
-    "Programming Language :: Python :: 3.10",
-    "Programming Language :: Python :: 3.11",
     "Programming Language :: Python :: 3.12",
     "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
     "Topic :: Internet :: WWW/HTTP",
     "Topic :: Software Development :: Libraries :: Python Modules",
 ]
 
 [project.urls]
 Homepage = "https://github.com/rangertaha/django-url-lockdown"
+Documentation = "https://rangertaha.github.io/django-url-lockdown/"
 Repository = "https://github.com/rangertaha/django-url-lockdown"
 Issues = "https://github.com/rangertaha/django-url-lockdown/issues"
+Changelog = "https://github.com/rangertaha/django-url-lockdown/blob/master/CHANGELOG.md"
+
+[project.optional-dependencies]
+docs = [
+    "furo>=2025.12.19",
+    "myst-parser>=5.2.0",
+    "sphinx>=9.1",
+]
+
+[dependency-groups]
+dev = [
+    "django-stubs[compatible-mypy]>=5.2.9,<5.3",
+    "mypy>=1.19",
+    "pip-audit>=2.10.1",
+    "pytest>=9.2.0",
+    "pytest-cov>=7.1.0",
+    "pytest-django>=4.14.0",
+    "ruff>=0.17.7",
+]
+
+[tool.hatch.version]
+path = "urllockdown/__init__.py"
 
 [tool.hatch.build.targets.wheel]
 packages = ["urllockdown"]
@@ -52,9 +74,40 @@ include = [
 ]
 
 [tool.ruff]
-target-version = "py310"
+target-version = "py312"
 line-length = 88
 extend-exclude = ["*/migrations/*"]
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "UP", "B"]
+
+[tool.ruff.format]
+quote-style = "single"
+
+[tool.pytest.ini_options]
+DJANGO_SETTINGS_MODULE = "tests.settings"
+testpaths = ["tests"]
+addopts = "--cov=urllockdown --cov-report=term-missing --cov-fail-under=80"
+filterwarnings = ["error::DeprecationWarning"]
+
+[tool.coverage.run]
+branch = true
+omit = ["urllockdown/migrations/*"]
+
+[tool.mypy]
+files = ["urllockdown", "tests"]
+python_version = "3.12"
+strict = true
+plugins = ["mypy_django_plugin.main"]
+
+[[tool.mypy.overrides]]
+module = "urllockdown.migrations.*"
+ignore_errors = true
+
+# ModelAdmin isn't subscriptable at runtime without django-stubs-ext.
+[[tool.mypy.overrides]]
+module = "urllockdown.admin"
+disable_error_code = ["type-arg"]
+
+[tool.django-stubs]
+django_settings_module = "tests.settings"
